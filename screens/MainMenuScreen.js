@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import {
   Surface,
+  Button,
 } from 'react-native-paper';
 import TopBar from '../src/components/layout/TopBar';
 import Sidebar from '../src/components/layout/Sidebar';
@@ -41,9 +42,20 @@ const MainMenuScreen = ({ navigation, route }) => {
         userName="Admin Usuario" 
       />
 
-      {/* Main Content Area - Vacío */}
+      {/* Main Content Area - Botón Central */}
       <View style={styles.mainContent}>
-        {/* Contenido principal removido según solicitud del usuario */}
+        <View style={styles.centerButtonContainer}>
+          <Button
+            mode="contained"
+            icon="clipboard-text"
+            onPress={() => handleMenuNavigation('ExecuteOT')}
+            style={styles.executeOTButton}
+            contentStyle={styles.executeOTButtonContent}
+            labelStyle={styles.executeOTButtonLabel}
+          >
+            Interfaz Ejecutar OT
+          </Button>
+        </View>
       </View>
 
       {/* Sidebar */}
@@ -65,6 +77,33 @@ const styles = StyleSheet.create({
   mainContent: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  centerButtonContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  executeOTButton: {
+    backgroundColor: '#1976D2',
+    borderRadius: 12,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  executeOTButtonContent: {
+    height: 60,
+    paddingHorizontal: 32,
+  },
+  executeOTButtonLabel: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
   },
 });
 

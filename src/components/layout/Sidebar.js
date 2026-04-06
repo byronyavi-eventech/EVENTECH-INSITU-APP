@@ -11,6 +11,12 @@ const Sidebar = ({ isVisible, onClose, onNavigate, currentRoute }) => {
       screen: 'MainMenu'
     },
     {
+      id: 'executeOT',
+      title: 'Interfaz Ejecutar OT',
+      icon: 'clipboard-text',
+      screen: 'ExecuteOT'
+    },
+    {
       id: 'samples',
       title: 'Gestión de Muestras',
       icon: 'test-tube',

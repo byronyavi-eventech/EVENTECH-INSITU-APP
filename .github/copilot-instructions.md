@@ -30,6 +30,9 @@ Este es un proyecto **Expo React Native** para la gestión eficiente de toma de 
 - Interface Material Design con React Native Paper
 - Validaciones de campos obligatorios
 - Condiciones especiales (ayuno, urgente, temperatura)
+- **Interfaz Ejecutar OT** - Sistema de gestión de órdenes de trabajo
+- **Detalle de OT** - Visualización completa de información técnica con formulario de datos de muestra
+- **Formulario de Muestras** - Campos especializados para datos del cliente y datos de la muestra
 
 ### Nuevo Layout y Navegación
 - **TopBar moderno:** Header azul con botón de menú hamburguesa y avatar de usuario
@@ -40,6 +43,12 @@ Este es un proyecto **Expo React Native** para la gestión eficiente de toma de 
 
 ### Estructura de Componentes
 ```
+screens/
+├── LoginScreen.js             # Pantalla de autenticación
+├── MainMenuScreen.js          # Dashboard principal con botón central
+├── SampleFormScreen.js        # Formulario de gestión de muestras
+├── ExecuteOTScreen.js         # Interfaz de ejecución de OT
+├── OTDetailScreen.js          # Detalle completo de órdenes de trabajo con formulario de datos
 src/
 ├── components/
 │   ├── layout/
@@ -77,13 +86,16 @@ src/
 
 ### Funcionalidades del Sidebar:
 - Dashboard (pantalla principal limpia)
+- Interfaz Ejecutar OT (gestión de órdenes de trabajo)
 - Gestión de Muestras (navegación al formulario)
 - Pacientes, Reportes, Inventario, Configuración (en desarrollo)
 - Cerrar Sesión (funcional)
 
 ## Navegación
-- **Login → MainMenu:** Login con credenciales admin/insitu2026
-- **MainMenu → SampleForm:** Desde botón "Nueva Muestra" o sidebar
-- **SampleForm → MainMenu:** Botón de regreso en TopBar
+- **Login → MainMenu:** Login con credenciales admin/insitu2026  
+- **MainMenu → ExecuteOT:** Desde botón "Interfaz Ejecutar OT" o sidebar
+- **ExecuteOT → OTDetail:** Desde botón "detalle" en cada OT
+- **MainMenu → SampleForm:** Desde sidebar "Gestión de Muestras"
+- **Cualquier pantalla → MainMenu:** Botón de regreso en TopBar
 
 Para desarrollo adicional, consultar [README.md](../README.md) para más detalles.
