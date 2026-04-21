@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 200" width="500" height="200">
+  <!-- Fondo transparente -->
+  <rect width="500" height="200" fill="transparent"/>
+  
+  <!-- Círculo gris superior izquierdo -->
+  <circle cx="80" cy="40" r="15" fill="#9CA3AF"/>
+  
+  <!-- Rectángulos amarillos superior derecha -->
+  <rect x="300" y="30" width="25" height="12" fill="#FFC107"/>
+  <rect x="335" y="30" width="25" height="12" fill="#FFC107"/>
+  <rect x="370" y="30" width="25" height="12" fill="#FFC107"/>
+  
+  <!-- Texto principal INSITU -->
+  <g>
+    <!-- IN en rojo -->
+    <text x="80" y="120" font-family="Arial, sans-serif" font-size="72" font-weight="900" fill="#E53E3E">IN</text>
+    
+    <!-- S en amarillo -->
+    <text x="180" y="120" font-family="Arial, sans-serif" font-size="72" font-weight="900" fill="#FFC107">S</text>
+    
+    <!-- ITU en rojo -->
+    <text x="230" y="120" font-family="Arial, sans-serif" font-size="72" font-weight="900" fill="#E53E3E">ITU</text>
+  </g>
+  
+  <!-- LABORATORIO en amarillo -->
+  <text x="80" y="150" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#FFC107" letter-spacing="4">LABORATORIO</text>
+  
+  <!-- ...es ver calidad en rojo -->
+  <text x="300" y="170" font-family="Arial, sans-serif" font-size="16" font-weight="500" fill="#E53E3E">...es ver calidad</text>
+</svg>

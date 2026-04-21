@@ -1,44 +1,23 @@
-import React, { useState } from 'react';
-import {
-  StyleSheet,
-  ScrollView,
-  View,
-} from 'react-native';
-import {
-  Surface,
-  Card,
-  Title,
-  Text,
-  Button,
-  TextInput,
-  Menu,
-  Divider,
-} from 'react-native-paper';
-import TopBar from '../src/components/layout/TopBar';
-import Sidebar from '../src/components/layout/Sidebar';
-import useMainMenu from '../src/hooks/useMainMenu';
+    // Guardar datos de equipos
+    const saveEquipmentData = () => {
+      const requiredFields = ['conoAbrams', 'regla', 'termometro', 'probetasUtilizadas'];
+      const missingFields = requiredFields.filter(field => !formData[field]);
+      if (missingFields.length > 0) {
+        alert('Por favor complete todos los campos obligatorios marcados con *');
+        return;
+      }
+      alert('Datos de equipos guardados correctamente');
+      console.log('Equipment data:', formData);
+    };
+  // Menú desplegable: alternar visibilidad
+  const toggleMenu = (menuName) => {
+    setMenuStates(prev => ({
+      ...prev,
+      [menuName]: !prev[menuName]
+    }));
+  };
 
-const EquiposUtilizadosScreen = ({ navigation, route }) => {
-  const [sidebarVisible, setSidebarVisible] = useState(false);
-  const { handleMenuNavigation, handleLogout } = useMainMenu(navigation);
-
-  // Estados del formulario
-  const [formData, setFormData] = useState({
-    conoAbrams: '',
-    regla: '',
-    termometro: '',
-    probetasUtilizadas: '',
-  });
-
-  // Estados para menús
-  const [menuStates, setMenuStates] = useState({
-    conoAbrams: false,
-    regla: false,
-    termometro: false,
-    probetasUtilizadas: false,
-  });
-
-  // Datos simulados de códigos de equipos 
+  // Códigos de equipos simulados
   const equipmentCodes = {
     conoAbrams: [
       { code: 'CA-001', description: 'Cono Abrams Estándar 1' },
@@ -69,24 +48,46 @@ const EquiposUtilizadosScreen = ({ navigation, route }) => {
       { code: 'PR-007', description: 'Probetas Cúbicas 5x5 - Set 1' },
     ],
   };
+import React, { useState } from 'react';
+import {
+  StyleSheet,
+  ScrollView,
+  View,
+} from 'react-native';
+import {
+  Surface,
+  Card,
+  Title,
+  Text,
+  Button,
+  Divider,
+  List,
+} from 'react-native-paper';
+import { TouchableOpacity } from 'react-native';
+import TopBar from '../src/components/layout/TopBar';
+import Sidebar from '../src/components/layout/Sidebar';
+import useMainMenu from '../src/hooks/useMainMenu';
 
+const EquiposUtilizadosScreen = ({ navigation, route }) => {
+  const [sidebarVisible, setSidebarVisible] = useState(false);
+  const [accordionStates, setAccordionStates] = useState({
+    conoAbrams: false,
+    regla: false,
+    termometro: false,
+    probetasUtilizadas: false,
+  });
   const toggleSidebar = () => setSidebarVisible(!sidebarVisible);
-  const closeSidebar = () => setSidebarVisible(false);
+  const { handleMenuNavigation, handleLogout } = useMainMenu(navigation);
 
-  const handleSidebarNavigation = (screen) => {
-    if (screen === 'Login') {
-      handleLogout();
-    } else {
-      handleMenuNavigation(screen);
-    }
-  };
+  // Estados del formulario
+  const [formData, setFormData] = useState({
+    conoAbrams: '',
+    regla: '',
+    termometro: '',
+    probetasUtilizadas: '',
+  });
 
-  const toggleMenu = (menuName) => {
-    setMenuStates(prev => ({
-      ...prev,
-      [menuName]: !prev[menuName]
-    }));
-  };
+
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
@@ -95,62 +96,79 @@ const EquiposUtilizadosScreen = ({ navigation, route }) => {
     }));
   };
 
-  const renderEquipmentMenu = (fieldName, title, equipmentType, isRequired = true) => {
+  // Acordeón: alternar visibilidad
+  const toggleAccordion = (name) => {
+    setAccordionStates(prev => ({
+      ...prev,
+      [name]: !prev[name]
+    }));
+  };
+
+  // Renderizar acordeón para equipos
+  const renderEquipmentAccordion = (fieldName, title, equipmentType, isRequired = true) => {
     return (
       <View style={styles.fieldContainer}>
         <Text style={styles.fieldLabel}>
           {isRequired && '* '}{title}
         </Text>
-        <Menu
-          visible={menuStates[fieldName]}
-          onDismiss={() => toggleMenu(fieldName)}
-          anchor={
-            <TextInput
-              mode="outlined"
-              value={formData[fieldName]}
-              onFocus={() => toggleMenu(fieldName)}
-              right={<TextInput.Icon icon="chevron-down" />}
-              style={styles.textInput}
-              editable={false}
-              placeholder={`Seleccionar ${title.toLowerCase()}`}
-            />
-          }
+        <List.Accordion
+          title={formData[fieldName] || `Seleccionar ${title.toLowerCase()}`}
+          expanded={accordionStates[fieldName]}
+          onPress={() => toggleAccordion(fieldName)}
+          titleStyle={{ color: formData[fieldName] ? '#333' : '#aaa', fontWeight: formData[fieldName] ? 'bold' : 'normal' }}
+          style={{
+            backgroundColor: '#fff',
+            borderWidth: 0,
+            borderRadius: 6,
+            minHeight: 48,
+            marginBottom: 2,
+            shadowColor: 'transparent',
+            elevation: 0,
+            boxShadow: 'none',
+            borderBottomWidth: 0,
+          }}
+          left={props => <List.Icon {...props} icon={accordionStates[fieldName] ? 'chevron-up' : 'chevron-down'} color="#1976D2" />}
         >
-          {equipmentCodes[equipmentType].map((equipment, index) => (
-            <Menu.Item
-              key={index}
-              onPress={() => {
-                handleInputChange(fieldName, `${equipment.code} - ${equipment.description}`);
-                toggleMenu(fieldName);
-              }}
-              title={`${equipment.code} - ${equipment.description}`}
-              titleStyle={styles.menuItemTitle}
-            />
-          ))}
-        </Menu>
-        
-        {formData[fieldName] && (
-          <View style={styles.selectedEquipment}>
-            <Text style={styles.selectedText}>Seleccionado: {formData[fieldName]}</Text>
-          </View>
-        )}
+          {equipmentCodes[equipmentType].map((equipment, idx) => {
+            const value = `${equipment.code} - ${equipment.description}`;
+            const isSelected = formData[fieldName] === value;
+            return (
+              <List.Item
+                key={idx}
+                title={value}
+                onPress={() => {
+                  handleInputChange(fieldName, value);
+                  toggleAccordion(fieldName);
+                }}
+                style={{
+                  backgroundColor: isSelected ? '#E3F2FD' : '#fff',
+                  borderRadius: 8,
+                  marginVertical: 2,
+                  marginHorizontal: 6,
+                  borderWidth: isSelected ? 2 : 1,
+                  borderColor: isSelected ? '#1976D2' : '#E0E0E0',
+                  elevation: isSelected ? 2 : 0,
+                }}
+                titleStyle={{
+                  color: isSelected ? '#1976D2' : '#333',
+                  fontWeight: isSelected ? 'bold' : 'normal',
+                  fontSize: 14,
+                }}
+                left={props => isSelected ? <List.Icon {...props} icon="check" color="#1976D2" /> : null}
+              />
+            );
+          })}
+
+        </List.Accordion>
       </View>
     );
   };
 
-  const saveEquipmentData = () => {
-    // Validar campos obligatorios
-    const requiredFields = ['conoAbrams', 'regla', 'termometro', 'probetasUtilizadas'];
-    const missingFields = requiredFields.filter(field => !formData[field]);
-    
-    if (missingFields.length > 0) {
-      alert('Por favor complete todos los campos obligatorios marcados con *');
-      return;
-    }
-
-    // Simular guardado
-    alert('Datos de equipos guardados correctamente');
-    console.log('Equipment data:', formData);
+  // Sidebar helpers
+  const closeSidebar = () => setSidebarVisible(false);
+  const handleSidebarNavigation = (routeName) => {
+    handleMenuNavigation(routeName);
+    closeSidebar();
   };
 
   return (
@@ -172,10 +190,10 @@ const EquiposUtilizadosScreen = ({ navigation, route }) => {
               Seleccione los códigos de equipos registrados en el sistema para esta orden de trabajo.
             </Text>
 
-            {renderEquipmentMenu('conoAbrams', 'Cono de Abrams', 'conoAbrams')}
-            {renderEquipmentMenu('regla', 'Regla', 'regla')}
-            {renderEquipmentMenu('termometro', 'Termómetro', 'termometro')}
-            {renderEquipmentMenu('probetasUtilizadas', 'Probetas utilizadas', 'probetas')}
+            {renderEquipmentAccordion('conoAbrams', 'Cono de Abrams', 'conoAbrams', true)}
+            {renderEquipmentAccordion('regla', 'Regla', 'regla', true)}
+            {renderEquipmentAccordion('termometro', 'Termómetro', 'termometro', true)}
+            {renderEquipmentAccordion('probetasUtilizadas', 'Probetas utilizadas', 'probetas', true)}
 
             {/* Información adicional */}
             <View style={styles.infoSection}>
@@ -191,24 +209,22 @@ const EquiposUtilizadosScreen = ({ navigation, route }) => {
               <Card.Content>
                 <Title style={styles.summaryTitle}>Resumen de Equipos Seleccionados</Title>
                 <Divider style={styles.summaryDivider} />
-                
-                {Object.entries(formData).map(([key, value]) => {
+                {(() => {
                   const labels = {
                     conoAbrams: 'Cono de Abrams',
                     regla: 'Regla',
                     termometro: 'Termómetro',
                     probetasUtilizadas: 'Probetas utilizadas'
                   };
-                  
-                  return (
+                  return Object.entries(formData).map(([key, value]) => (
                     <View key={key} style={styles.summaryItem}>
                       <Text style={styles.summaryLabel}>{labels[key]}:</Text>
                       <Text style={styles.summaryValue}>
                         {value || 'No seleccionado'}
                       </Text>
                     </View>
-                  );
-                })}
+                  ));
+                })()}
               </Card.Content>
             </Card>
 
@@ -306,7 +322,7 @@ const styles = StyleSheet.create({
   },
   menuItemTitle: {
     fontSize: 13,
-  },
+  }, // Se mantiene para compatibilidad, pero los estilos ahora se pasan inline
   selectedEquipment: {
     marginTop: 8,
     padding: 12,

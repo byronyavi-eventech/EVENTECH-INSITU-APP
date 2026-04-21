@@ -8,16 +8,20 @@ import {
   Surface,
   Card,
   Title,
-  Text,
+  Divider,
   Button,
   TextInput,
-  Menu,
-  Divider,
+  Text,
 } from 'react-native-paper';
+
 import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
 import TopBar from '../src/components/layout/TopBar';
 import Sidebar from '../src/components/layout/Sidebar';
 import useMainMenu from '../src/hooks/useMainMenu';
+import { theme } from '../src/theme';
+import FormAccordion from '../src/components/common/FormAccordion';
+import FormInput from '../src/components/common/FormInput';
+import TimeField from '../src/components/common/TimeField';
 
 const HormigonMuestraScreen = ({ navigation, route }) => {
   const [sidebarVisible, setSidebarVisible] = useState(false);
@@ -56,8 +60,8 @@ const HormigonMuestraScreen = ({ navigation, route }) => {
     horaInicioVaciado: { hours: 9, minutes: 0 },
   });
 
-  // Estados para menús
-  const [menuStates, setMenuStates] = useState({
+  // Estados para acordeones
+  const [accordionStates, setAccordionStates] = useState({
     tipoMuestra: false,
     transporte: false,
     colocacion: false,
@@ -67,6 +71,18 @@ const HormigonMuestraScreen = ({ navigation, route }) => {
     compactacionMuestra: false,
     curadoInicial: false,
   });
+  // Función para alternar acordeones
+  const toggleAccordion = (name) => {
+    setAccordionStates(prev => ({
+      ...prev,
+      [name]: !prev[name]
+    }));
+  };
+
+  // Handler para los cambios de input
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
 
   // Estados para pickers
   const [datePickerOpen, setDatePickerOpen] = useState(false);
@@ -77,608 +93,253 @@ const HormigonMuestraScreen = ({ navigation, route }) => {
     salidaInsitu: false,
     inicioVaciado: false,
   });
+  const openTimePicker = (field) => setTimePickerOpen(prev => ({ ...prev, [field]: true }));
+  const closeTimePicker = (field) => setTimePickerOpen(prev => ({ ...prev, [field]: false }));
 
-  const toggleSidebar = () => setSidebarVisible(!sidebarVisible);
+  // Sidebar
   const closeSidebar = () => setSidebarVisible(false);
-
-  const handleSidebarNavigation = (screen) => {
-    if (screen === 'Login') {
-      handleLogout();
-    } else {
-      handleMenuNavigation(screen);
-    }
-  };
-
-  const toggleMenu = (menuName) => {
-    setMenuStates(prev => ({
-      ...prev,
-      [menuName]: !prev[menuName]
-    }));
-  };
-
-  const handleInputChange = (field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-  const openTimePicker = (timeField) => {
-    setTimePickerOpen(prev => ({
-      ...prev,
-      [timeField]: true
-    }));
-  };
-
-  const closeTimePicker = (timeField) => {
-    setTimePickerOpen(prev => ({
-      ...prev,
-      [timeField]: false
-    }));
+  const handleSidebarNavigation = (route) => {
+    handleMenuNavigation(route);
+    setSidebarVisible(false);
   };
 
   return (
     <Surface style={styles.container}>
-      <TopBar 
-        onMenuPress={toggleSidebar}
-        userName="Admin Usuario" 
+      <TopBar
+        onMenuPress={() => setSidebarVisible(true)}
+        onLogout={handleLogout}
         showBackButton={true}
-        onBackPress={() => navigation.goBack()}
+        onBackPress={() => navigation && navigation.goBack ? navigation.goBack() : null}
       />
-
       <ScrollView style={styles.scrollView}>
         <Card style={styles.detailCard}>
           <Card.Content>
-            <Title style={styles.cardTitle}>DATOS DEL HORMIGÓN Y MUESTRA</Title>
+            <Title style={styles.cardTitle}>Datos del Hormigón y Muestra</Title>
             <Divider style={styles.divider} />
 
-            {/* Tipo de muestra */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Tipo de muestra</Text>
-              <Menu
-                visible={menuStates.tipoMuestra}
-                onDismiss={() => toggleMenu('tipoMuestra')}
-                anchor={
-                  <TextInput
-                    mode="outlined"
-                    value={formData.tipoMuestra}
-                    onFocus={() => toggleMenu('tipoMuestra')}
-                    right={<TextInput.Icon icon="chevron-down" />}
-                    style={styles.textInput}
-                    editable={false}
-                  />
-                }
-              >
-                <Menu.Item onPress={() => {
-                  handleInputChange('tipoMuestra', 'Fabricación');
-                  toggleMenu('tipoMuestra');
-                }} title="Fabricación" />
-                <Menu.Item onPress={() => {
-                  handleInputChange('tipoMuestra', 'En Sitio');
-                  toggleMenu('tipoMuestra');
-                }} title="En Sitio" />
-                <Menu.Item onPress={() => {
-                  handleInputChange('tipoMuestra', 'Especial/Fuente de Extracción');
-                  toggleMenu('tipoMuestra');
-                }} title="Especial/Fuente de Extracción" />
-              </Menu>
-            </View>
-
-            {/* Proveedor del hormigón */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Proveedor del hormigón</Text>
-              <TextInput
-                mode="outlined"
+            <View style={styles.section}>
+              <FormAccordion
+                title="Seleccionar tipo de muestra"
+                expanded={accordionStates.tipoMuestra}
+                onPress={() => toggleAccordion('tipoMuestra')}
+                options={["Fabricación", "En Sitio", "Especial/Fuente de Extracción"]}
+                value={formData.tipoMuestra}
+                onSelect={val => { handleInputChange('tipoMuestra', val); toggleAccordion('tipoMuestra'); }}
+                style={{ backgroundColor: '#fff', borderColor: '#222', borderWidth: 1 }}
+                titleStyle={{ color: '#111', fontWeight: 'bold' }}
+                itemStyle={{ backgroundColor: '#fff', borderBottomColor: '#eee', borderBottomWidth: 1 }}
+                itemTitleStyle={{ color: '#111' }}
+              />
+              <FormInput
+                label="Proveedor de hormigón"
                 value={formData.proveedorHormigon}
-                onChangeText={(text) => handleInputChange('proveedorHormigon', text)}
-                style={styles.textInput}
+                onChangeText={text => handleInputChange('proveedorHormigon', text)}
               />
-            </View>
-
-            {/* Tipo de hormigón */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Tipo de hormigón</Text>
-              <TextInput
-                mode="outlined"
+              <FormInput
+                label="Tipo de hormigón"
                 value={formData.tipoHormigon}
-                onChangeText={(text) => handleInputChange('tipoHormigon', text)}
-                style={styles.textInput}
+                onChangeText={text => handleInputChange('tipoHormigon', text)}
               />
-            </View>
-
-            {/* Elemento hormigonado */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Elemento hormigonado</Text>
-              <TextInput
-                mode="outlined"
+              <FormInput
+                label="Elemento hormigonado"
                 value={formData.elementoHormigonado}
-                onChangeText={(text) => handleInputChange('elementoHormigonado', text)}
-                style={styles.textInput}
+                onChangeText={text => handleInputChange('elementoHormigonado', text)}
               />
-            </View>
-
-            {/* Transporte */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Transporte</Text>
-              <Menu
-                visible={menuStates.transporte}
-                onDismiss={() => toggleMenu('transporte')}
-                anchor={
-                  <TextInput
-                    mode="outlined"
-                    value={formData.transporte}
-                    onFocus={() => toggleMenu('transporte')}
-                    right={<TextInput.Icon icon="chevron-down" />}
-                    style={styles.textInput}
-                    editable={false}
-                  />
-                }
-              >
-                <Menu.Item onPress={() => {
-                  handleInputChange('transporte', 'Camión mixer');
-                  toggleMenu('transporte');
-                }} title="Camión mixer" />
-                <Menu.Item onPress={() => {
-                  handleInputChange('transporte', 'Carretilla');
-                  toggleMenu('transporte');
-                }} title="Carretilla" />
-              </Menu>
-            </View>
-
-            {/* Colocación */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>Colocación</Text>
-              <Menu
-                visible={menuStates.colocacion}
-                onDismiss={() => toggleMenu('colocacion')}
-                anchor={
-                  <TextInput
-                    mode="outlined"
-                    value={formData.colocacion}
-                    onFocus={() => toggleMenu('colocacion')}
-                    right={<TextInput.Icon icon="chevron-down" />}
-                    style={styles.textInput}
-                    editable={false}
-                  />
-                }
-              >
-                <Menu.Item onPress={() => {
-                  handleInputChange('colocacion', 'Bomba telescópica');
-                  toggleMenu('colocacion');
-                }} title="Bomba telescópica" />
-                <Menu.Item onPress={() => {
-                  handleInputChange('colocacion', 'Carretilla');
-                  toggleMenu('colocacion');
-                }} title="Carretilla" />
-                <Menu.Item onPress={() => {
-                  handleInputChange('colocacion', 'Canoa de mixer');
-                  toggleMenu('colocacion');
-                }} title="Canoa de mixer" />
-                <Menu.Item onPress={() => {
-                  handleInputChange('colocacion', 'Pala de mano');
-                  toggleMenu('colocacion');
-                }} title="Pala de mano" />
-              </Menu>
-            </View>
-
-            {/* Compactación */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>Compactación</Text>
-              <Menu
-                visible={menuStates.compactacion}
-                onDismiss={() => toggleMenu('compactacion')}
-                anchor={
-                  <TextInput
-                    mode="outlined"
-                    value={formData.compactacion}
-                    onFocus={() => toggleMenu('compactacion')}
-                    right={<TextInput.Icon icon="chevron-down" />}
-                    style={styles.textInput}
-                    editable={false}
-                  />
-                }
-              >
-                <Menu.Item onPress={() => {
-                  handleInputChange('compactacion', 'Vibrado');
-                  toggleMenu('compactacion');
-                }} title="Vibrado" />
-                <Menu.Item onPress={() => {
-                  handleInputChange('compactacion', 'Apisonado');
-                  toggleMenu('compactacion');
-                }} title="Apisonado" />
-              </Menu>
-            </View>
-
-            {/* N° de camión */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>N° de camión</Text>
-              <TextInput
-                mode="outlined"
+              <FormAccordion
+                title="Seleccionar transporte"
+                expanded={accordionStates.transporte}
+                onPress={() => toggleAccordion('transporte')}
+                options={["Camión mixer", "Carretilla"]}
+                value={formData.transporte}
+                onSelect={val => { handleInputChange('transporte', val); toggleAccordion('transporte'); }}
+                style={{ backgroundColor: '#fff', borderColor: '#222', borderWidth: 1 }}
+                titleStyle={{ color: '#111', fontWeight: 'bold' }}
+                itemStyle={{ backgroundColor: '#fff', borderBottomColor: '#eee', borderBottomWidth: 1 }}
+                itemTitleStyle={{ color: '#111' }}
+              />
+              <FormAccordion
+                title="Seleccionar colocación"
+                expanded={accordionStates.colocacion}
+                onPress={() => toggleAccordion('colocacion')}
+                options={["Bomba telescópica", "Carretilla", "Canoa de mixer", "Pala de mano"]}
+                value={formData.colocacion}
+                onSelect={val => { handleInputChange('colocacion', val); toggleAccordion('colocacion'); }}
+                style={{ backgroundColor: '#fff', borderColor: '#222', borderWidth: 1 }}
+                titleStyle={{ color: '#111', fontWeight: 'bold' }}
+                itemStyle={{ backgroundColor: '#fff', borderBottomColor: '#eee', borderBottomWidth: 1 }}
+                itemTitleStyle={{ color: '#111' }}
+              />
+              <FormAccordion
+                title="Seleccionar compactación"
+                expanded={accordionStates.compactacion}
+                onPress={() => toggleAccordion('compactacion')}
+                options={["Vibrado", "Apisonado"]}
+                value={formData.compactacion}
+                onSelect={val => { handleInputChange('compactacion', val); toggleAccordion('compactacion'); }}
+                style={{ backgroundColor: '#fff', borderColor: '#222', borderWidth: 1 }}
+                titleStyle={{ color: '#111', fontWeight: 'bold' }}
+                itemStyle={{ backgroundColor: '#fff', borderBottomColor: '#eee', borderBottomWidth: 1 }}
+                itemTitleStyle={{ color: '#111' }}
+              />
+              <FormInput
+                label="N° de camión"
                 value={formData.numeroCamion}
-                onChangeText={(text) => handleInputChange('numeroCamion', text)}
-                style={styles.textInput}
+                onChangeText={text => handleInputChange('numeroCamion', text)}
                 keyboardType="numeric"
               />
-            </View>
-
-            {/* Patente */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>Patente</Text>
-              <TextInput
-                mode="outlined"
+              <FormInput
+                label="Patente"
                 value={formData.patente}
-                onChangeText={(text) => handleInputChange('patente', text)}
-                style={styles.textInput}
+                onChangeText={text => handleInputChange('patente', text)}
               />
-            </View>
-
-            {/* Tipo de cemento */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>Tipo de cemento</Text>
-              <Menu
-                visible={menuStates.tipoCemento}
-                onDismiss={() => toggleMenu('tipoCemento')}
-                anchor={
-                  <TextInput
-                    mode="outlined"
-                    value={formData.tipoCemento}
-                    onFocus={() => toggleMenu('tipoCemento')}
-                    right={<TextInput.Icon icon="chevron-down" />}
-                    style={styles.textInput}
-                    editable={false}
-                  />
-                }
-              >
-                <Menu.Item onPress={() => {
-                  handleInputChange('tipoCemento', 'Alta resistencia');
-                  toggleMenu('tipoCemento');
-                }} title="Alta resistencia" />
-                <Menu.Item onPress={() => {
-                  handleInputChange('tipoCemento', 'Corriente');
-                  toggleMenu('tipoCemento');
-                }} title="Corriente" />
-              </Menu>
-            </View>
-
-            {/* Aditivos Empleados */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>Aditivos Empleados</Text>
-              <TextInput
-                mode="outlined"
+              <FormAccordion
+                title="Seleccionar tipo de cemento"
+                expanded={accordionStates.tipoCemento}
+                onPress={() => toggleAccordion('tipoCemento')}
+                options={["Alta resistencia", "Corriente"]}
+                value={formData.tipoCemento}
+                onSelect={val => { handleInputChange('tipoCemento', val); toggleAccordion('tipoCemento'); }}
+                style={{ backgroundColor: '#fff', borderColor: '#222', borderWidth: 1 }}
+                titleStyle={{ color: '#111', fontWeight: 'bold' }}
+                itemStyle={{ backgroundColor: '#fff', borderBottomColor: '#eee', borderBottomWidth: 1 }}
+                itemTitleStyle={{ color: '#111' }}
+              />
+              <FormInput
+                label="Aditivos Empleados"
                 value={formData.aditivosEmpleados}
-                onChangeText={(text) => handleInputChange('aditivosEmpleados', text)}
-                style={styles.textInput}
+                onChangeText={text => handleInputChange('aditivosEmpleados', text)}
                 multiline
                 numberOfLines={2}
               />
             </View>
 
-            {/* Fecha de muestreo */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Fecha de muestreo</Text>
-              <TextInput
-                mode="outlined"
-                value={formData.fechaMuestreo.toLocaleDateString('es-CL')}
-                onFocus={() => setDatePickerOpen(true)}
-                right={<TextInput.Icon icon="calendar" />}
-                style={styles.textInput}
-                editable={false}
+            <View style={styles.section}>
+              <DatePickerModal
+                locale="es"
+                mode="single"
+                visible={datePickerOpen}
+                onDismiss={() => setDatePickerOpen(false)}
+                date={formData.fechaMuestreo}
+                onConfirm={(params) => {
+                  setDatePickerOpen(false);
+                  if (params.date) {
+                    handleInputChange('fechaMuestreo', params.date);
+                  }
+                }}
               />
-            </View>
-
-            {/* Cantidad de probetas */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Cantidad de probetas</Text>
-              <TextInput
-                mode="outlined"
+              <FormInput
+                label="Cantidad de probetas"
                 value={formData.cantidadProbetas}
-                onChangeText={(text) => handleInputChange('cantidadProbetas', text)}
-                style={styles.textInput}
+                onChangeText={text => handleInputChange('cantidadProbetas', text)}
                 keyboardType="numeric"
               />
-            </View>
-
-            {/* Adjuntar foto Probetas */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Adjuntar foto Probetas</Text>
-              <Button
-                mode="outlined"
-                icon="camera"
-                onPress={() => alert('Funcionalidad de cámara en desarrollo')}
-                style={styles.photoButton}
-              >
-                Tomar/Seleccionar Fotos
-              </Button>
-            </View>
-
-            {/* Tipo de probetas */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>Tipo de probetas</Text>
-              <Menu
-                visible={menuStates.tipoProbetas}
-                onDismiss={() => toggleMenu('tipoProbetas')}
-                anchor={
-                  <TextInput
-                    mode="outlined"
-                    value={formData.tipoProbetas}
-                    onFocus={() => toggleMenu('tipoProbetas')}
-                    right={<TextInput.Icon icon="chevron-down" />}
-                    style={styles.textInput}
-                    editable={false}
-                  />
-                }
-              >
-                <Menu.Item title="Cilíndricas 15x30" onPress={() => {
-                  handleInputChange('tipoProbetas', 'Cilíndricas 15x30');
-                  toggleMenu('tipoProbetas');
-                }} />
-                <Menu.Item title="Cúbicas 20x30" onPress={() => {
-                  handleInputChange('tipoProbetas', 'Cúbicas 20x30');
-                  toggleMenu('tipoProbetas');
-                }} />
-                <Menu.Item title="Cúbicas 15x15" onPress={() => {
-                  handleInputChange('tipoProbetas', 'Cúbicas 15x15');
-                  toggleMenu('tipoProbetas');
-                }} />
-                <Menu.Item title="Prismática 15x15x63" onPress={() => {
-                  handleInputChange('tipoProbetas', 'Prismática 15x15x63');
-                  toggleMenu('tipoProbetas');
-                }} />
-                <Menu.Item title="Prismática 4x4x16" onPress={() => {
-                  handleInputChange('tipoProbetas', 'Prismática 4x4x16');
-                  toggleMenu('tipoProbetas');
-                }} />
-                <Menu.Item title="Cúbicas 5x5" onPress={() => {
-                  handleInputChange('tipoProbetas', 'Cúbicas 5x5');
-                  toggleMenu('tipoProbetas');
-                }} />
-              </Menu>
-            </View>
-
-            {/* Temperatura del hormigón */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Temperatura del hormigón</Text>
-              <TextInput
-                mode="outlined"
-                value={formData.temperaturaHormigon}
-                onChangeText={(text) => handleInputChange('temperaturaHormigon', text)}
-                style={styles.textInput}
-                placeholder="°C"
-                keyboardType="numeric"
-              />
-            </View>
-
-            {/* Ambiente */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Ambiente</Text>
-              <TextInput
-                mode="outlined"
-                value={formData.ambiente}
-                onChangeText={(text) => handleInputChange('ambiente', text)}
-                style={styles.textInput}
-                placeholder="°C"
-                keyboardType="numeric"
-              />
-            </View>
-
-            {/* Guía de despacho */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Guía de despacho</Text>
-              <TextInput
-                mode="outlined"
-                value={formData.guiaDespacho}
-                onChangeText={(text) => handleInputChange('guiaDespacho', text)}
-                style={styles.textInput}
-              />
-            </View>
-
-            {/* Procedencia de áridos */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Procedencia de áridos</Text>
-              <TextInput
-                mode="outlined"
-                value={formData.procedenciaAridos}
-                onChangeText={(text) => handleInputChange('procedenciaAridos', text)}
-                style={styles.textInput}
-              />
-            </View>
-
-            {/* Volumen de la amasada */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Volumen de la amasada</Text>
-              <TextInput
-                mode="outlined"
-                value={formData.volumenAmasada}
-                onChangeText={(text) => handleInputChange('volumenAmasada', text)}
-                style={styles.textInput}
-                placeholder="m³"
-                keyboardType="numeric"
-              />
-            </View>
-
-            {/* Hora de muestreo */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Hora de muestreo</Text>
-              <TextInput
-                mode="outlined"
-                value={`${String(formData.horaMuestreo.hours).padStart(2, '0')}:${String(formData.horaMuestreo.minutes).padStart(2, '0')}`}
-                onFocus={() => openTimePicker('muestreo')}
-                right={<TextInput.Icon icon="clock-outline" />}
-                style={styles.textInput}
-                editable={false}
-              />
-            </View>
-
-            {/* Compactación de muestra */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>Compactación de muestra</Text>
-              <Menu
-                visible={menuStates.compactacionMuestra}
-                onDismiss={() => toggleMenu('compactacionMuestra')}
-                anchor={
-                  <TextInput
-                    mode="outlined"
-                    value={formData.compactacionMuestra}
-                    onFocus={() => toggleMenu('compactacionMuestra')}
-                    right={<TextInput.Icon icon="chevron-down" />}
-                    style={styles.textInput}
-                    editable={false}
-                  />
-                }
-              >
-                <Menu.Item onPress={() => {
-                  handleInputChange('compactacionMuestra', 'Apisonado');
-                  toggleMenu('compactacionMuestra');
-                }} title="Apisonado" />
-                <Menu.Item onPress={() => {
-                  handleInputChange('compactacionMuestra', 'Vibrado');
-                  toggleMenu('compactacionMuestra');
-                }} title="Vibrado" />
-              </Menu>
-            </View>
-
-            {/* Asentamiento de Cono Abrams */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Asentamiento de Cono Abrams</Text>
-              <TextInput
-                mode="outlined"
-                value={formData.asentamientoConoAbrams}
-                onChangeText={(text) => handleInputChange('asentamientoConoAbrams', text)}
-                style={styles.textInput}
-                placeholder="cm"
-                keyboardType="numeric"
-              />
-            </View>
-
-            {/* Adjuntar foto de Cono Abrams */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Adjuntar foto de Cono Abrams</Text>
-              <Button
-                mode="outlined"
-                icon="camera"
-                onPress={() => alert('Funcionalidad de cámara en desarrollo')}
-                style={styles.photoButton}
-              >
-                Tomar/Seleccionar Fotos
-              </Button>
-            </View>
-
-            {/* Curado inicial */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Curado inicial</Text>
-              <Menu
-                visible={menuStates.curadoInicial}
-                onDismiss={() => toggleMenu('curadoInicial')}
-                anchor={
-                  <TextInput
-                    mode="outlined"
-                    value={formData.curadoInicial}
-                    onFocus={() => toggleMenu('curadoInicial')}
-                    right={<TextInput.Icon icon="chevron-down" />}
-                    style={styles.textInput}
-                    editable={false}
-                  />
-                }
-              >
-                <Menu.Item title="Superficie cubierta con material impermeable" onPress={() => {
-                  handleInputChange('curadoInicial', 'Superficie cubierta con material impermeable');
-                  toggleMenu('curadoInicial');
-                }} />
-                <Menu.Item title="Protección de los lados con arena" onPress={() => {
-                  handleInputChange('curadoInicial', 'Protección de los lados con arena');
-                  toggleMenu('curadoInicial');
-                }} />
-                <Menu.Item title="Otro" onPress={() => {
-                  handleInputChange('curadoInicial', 'Otro');
-                  toggleMenu('curadoInicial');
-                }} />
-              </Menu>
-              
-              {formData.curadoInicial === 'Otro' && (
-                <TextInput
-                  mode="outlined"
-                  label="Especificar otro método"
-                  value={formData.curadoInicialOtro}
-                  onChangeText={(text) => handleInputChange('curadoInicialOtro', text)}
-                  style={[styles.textInput, { marginTop: 8 }]}
-                />
-              )}
-            </View>
-
-            {/* Temperatura inicio curado */}
-            <View style={styles.fieldContainer}>
-              <Text style={styles.fieldLabel}>* Temperatura inicio curado</Text>
-              <TextInput
-                mode="outlined"
-                value={formData.temperaturaInicioCurado}
-                onChangeText={(text) => handleInputChange('temperaturaInicioCurado', text)}
-                style={styles.textInput}
-                placeholder="°C"
-                keyboardType="numeric"
-              />
-            </View>
-
-            {/* Horarios */}
-            <View style={styles.timeContainer}>
-              <View style={styles.timeField}>
-                <Text style={styles.fieldLabel}>* Hora salida de planta</Text>
-                <TextInput
-                  mode="outlined"
-                  value={`${String(formData.horaSalidaPlanta.hours).padStart(2, '0')}:${String(formData.horaSalidaPlanta.minutes).padStart(2, '0')}`}
-                  onFocus={() => openTimePicker('salidaPlanta')}
-                  right={<TextInput.Icon icon="clock-outline" />}
-                  style={styles.textInput}
-                  editable={false}
-                />
-              </View>
-              <View style={styles.timeField}>
-                <Text style={styles.fieldLabel}>* Hora llegada insitu</Text>
-                <TextInput
-                  mode="outlined"
-                  value={`${String(formData.horaLlegadaInsitu.hours).padStart(2, '0')}:${String(formData.horaLlegadaInsitu.minutes).padStart(2, '0')}`}
-                  onFocus={() => openTimePicker('llegadaInsitu')}
-                  right={<TextInput.Icon icon="clock-outline" />}
-                  style={styles.textInput}
-                  editable={false}
-                />
-              </View>
-            </View>
-
-            <View style={styles.timeContainer}>
-              <View style={styles.timeField}>
-                <Text style={styles.fieldLabel}>* Hora salida de insitu</Text>
-                <TextInput
-                  mode="outlined"
-                  value={`${String(formData.horaSalidaInsitu.hours).padStart(2, '0')}:${String(formData.horaSalidaInsitu.minutes).padStart(2, '0')}`}
-                  onFocus={() => openTimePicker('salidaInsitu')}
-                  right={<TextInput.Icon icon="clock-outline" />}
-                  style={styles.textInput}
-                  editable={false}
-                />
-              </View>
-              <View style={styles.timeField}>
-                <Text style={styles.fieldLabel}>* Hora inicio vaciado</Text>
-                <TextInput
-                  mode="outlined"
-                  value={`${String(formData.horaInicioVaciado.hours).padStart(2, '0')}:${String(formData.horaInicioVaciado.minutes).padStart(2, '0')}`}
-                  onFocus={() => openTimePicker('inicioVaciado')}
-                  right={<TextInput.Icon icon="clock-outline" />}
-                  style={styles.textInput}
-                  editable={false}
-                />
-              </View>
-            </View>
-
-            {/* Botones de acción */}
-            <View style={styles.actionContainer}>
               <Button
                 mode="contained"
-                icon="content-save"
-                onPress={() => alert('Guardando datos del hormigón y muestra...')}
-                style={styles.saveButton}
-              >
-                Guardar Datos
-              </Button>
+                icon="image"
+                onPress={() => alert('Adjuntar foto de probetas...')}
+                style={styles.photoButton}
+              />
+              <FormAccordion
+                title="Seleccionar tipo de probetas"
+                expanded={accordionStates.tipoProbetas}
+                onPress={() => toggleAccordion('tipoProbetas')}
+                options={["Cilíndricas 15x30", "Cúbicas 20x30", "Cúbicas 15x15", "Prismática 15x15x63", "Prismática 4x4x16", "Cúbicas 5x5"]}
+                value={formData.tipoProbetas}
+                onSelect={val => { handleInputChange('tipoProbetas', val); toggleAccordion('tipoProbetas'); }}
+                style={{ backgroundColor: '#fff', borderColor: '#222', borderWidth: 1 }}
+                titleStyle={{ color: '#111', fontWeight: 'bold' }}
+                itemStyle={{ backgroundColor: '#fff', borderBottomColor: '#eee', borderBottomWidth: 1 }}
+                itemTitleStyle={{ color: '#111' }}
+              />
+              <FormInput
+                label="Temperatura del hormigón (°C)"
+                value={formData.temperaturaHormigon}
+                onChangeText={text => handleInputChange('temperaturaHormigon', text)}
+                keyboardType="numeric"
+              />
+              <FormInput
+                label="Ambiente (°C)"
+                value={formData.ambiente}
+                onChangeText={text => handleInputChange('ambiente', text)}
+                keyboardType="numeric"
+              />
+              <FormInput
+                label="Guía de despacho"
+                value={formData.guiaDespacho}
+                onChangeText={text => handleInputChange('guiaDespacho', text)}
+              />
+              <FormInput
+                label="Procedencia de áridos"
+                value={formData.procedenciaAridos}
+                onChangeText={text => handleInputChange('procedenciaAridos', text)}
+              />
+              <FormInput
+                label="Volumen de la amasada (m³)"
+                value={formData.volumenAmasada}
+                onChangeText={text => handleInputChange('volumenAmasada', text)}
+                keyboardType="numeric"
+              />
+              <View style={styles.timeContainer}>
+                <View style={styles.timeField}>
+                  <TimeField
+                    label="* Hora de muestreo"
+                    value={`${String(formData.horaMuestreo.hours).padStart(2, '0')}:${String(formData.horaMuestreo.minutes).padStart(2, '0')}`}
+                    onPress={() => openTimePicker('muestreo')}
+                  />
+                </View>
+                <View style={styles.timeField}>
+                  <TimeField
+                    label="* Hora salida de planta"
+                    value={`${String(formData.horaSalidaPlanta.hours).padStart(2, '0')}:${String(formData.horaSalidaPlanta.minutes).padStart(2, '0')}`}
+                    onPress={() => openTimePicker('salidaPlanta')}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.timeContainer}>
+                <View style={styles.timeField}>
+                  <TimeField
+                    label="* Hora llegada insitu"
+                    value={`${String(formData.horaLlegadaInsitu.hours).padStart(2, '0')}:${String(formData.horaLlegadaInsitu.minutes).padStart(2, '0')}`}
+                    onPress={() => openTimePicker('llegadaInsitu')}
+                  />
+                </View>
+                <View style={styles.timeField}>
+                  <TimeField
+                    label="* Hora salida de insitu"
+                    value={`${String(formData.horaSalidaInsitu.hours).padStart(2, '0')}:${String(formData.horaSalidaInsitu.minutes).padStart(2, '0')}`}
+                    onPress={() => openTimePicker('salidaInsitu')}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.timeContainer}>
+                <View style={styles.timeField}>
+                  <TimeField
+                    label="* Hora inicio vaciado"
+                    value={`${String(formData.horaInicioVaciado.hours).padStart(2, '0')}:${String(formData.horaInicioVaciado.minutes).padStart(2, '0')}`}
+                    onPress={() => openTimePicker('inicioVaciado')}
+                  />
+                </View>
+                <View style={styles.timeField}>
+                  <TimeField
+                    label="* Hora de muestreo"
+                    value={`${String(formData.horaMuestreo.hours).padStart(2, '0')}:${String(formData.horaMuestreo.minutes).padStart(2, '0')}`}
+                    onPress={() => openTimePicker('muestreo')}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.actionContainer}>
+                <Button
+                  mode="contained"
+                  icon="content-save"
+                  onPress={() => alert('Guardando datos del hormigón y muestra...')}
+                  style={styles.saveButton}
+                >
+                  Guardar Datos
+                </Button>
+              </View>
             </View>
           </Card.Content>
         </Card>
@@ -768,34 +429,45 @@ const HormigonMuestraScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   scrollView: {
     flex: 1,
     padding: 16,
   },
   detailCard: {
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    elevation: 3,
+    borderRadius: 16,
+    backgroundColor: theme.colors.surface,
+    elevation: 4,
+    marginBottom: 24,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
     shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.15,
-    shadowRadius: 3.84,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
   },
   cardTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
-    color: '#1976D2',
-    marginBottom: 12,
+    color: theme.colors.primary,
+    marginBottom: 16,
     textAlign: 'center',
+    letterSpacing: 0.5,
   },
   divider: {
-    marginBottom: 16,
+    marginBottom: 18,
     backgroundColor: '#E0E0E0',
+    height: 1.5,
+  },
+  section: {
+    marginBottom: 24,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: '#fff',
+    elevation: 2,
+    shadowColor: '#1976D2',
+    shadowOpacity: 0.04,
   },
   fieldContainer: {
     marginVertical: 8,
@@ -808,6 +480,34 @@ const styles = StyleSheet.create({
   },
   textInput: {
     backgroundColor: '#FFFFFF',
+    color: '#000000', // Forzar texto negro en el input
+  },
+  accordion: {
+    backgroundColor: '#F5F8FE', // Fondo suave
+    borderRadius: 8,
+    marginBottom: 2,
+    borderWidth: 1,
+    borderColor: '#E3EAFD',
+    elevation: 0,
+    shadowColor: 'transparent',
+    minHeight: 48,
+    paddingLeft: 0,
+    paddingRight: 0,
+  },
+  accordionTitle: {
+    color: '#1976D2',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  accordionItem: {
+    backgroundColor: '#E3EAFD', // Fondo más contrastante para items desplegados
+    borderBottomWidth: 1,
+    borderBottomColor: '#B0C4DE',
+  },
+  accordionItemTitle: {
+    color: '#1A237E', // Texto azul oscuro
+    fontWeight: '500',
+    fontSize: 15,
   },
   timeContainer: {
     flexDirection: 'row',
